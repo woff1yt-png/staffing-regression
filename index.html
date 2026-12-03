@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Does agency staffing predict nursing home deficiencies?</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<style>
+  @font-face {
+    font-family: "Playfair Display"; font-style: normal; font-weight: 700; font-display: swap;
+    src: url(https://cdn.jsdelivr.net/npm/@fontsource/playfair-display@5.3.0/files/playfair-display-latin-700-normal.woff2) format("woff2");
+    unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+  }
+  @font-face {
+    font-family: "Lato"; font-style: normal; font-weight: 400; font-display: swap;
+    src: url(https://cdn.jsdelivr.net/npm/@fontsource/lato@5.3.0/files/lato-latin-400-normal.woff2) format("woff2");
+    unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+  }
+  @font-face {
+    font-family: "Lato"; font-style: normal; font-weight: 700; font-display: swap;
+    src: url(https://cdn.jsdelivr.net/npm/@fontsource/lato@5.3.0/files/lato-latin-700-normal.woff2) format("woff2");
+    unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+  }
+  :root {
+    --navy: #002147;
+    --text: #5B5B5B;
+    --rule: #DADADA;
+    --band: #F7F7F7;
+    --col: 1100px;
+    --prose: 820px;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: #FFFFFF;
+    color: var(--text);
+    font-family: "Lato", "Helvetica Neue", Arial, sans-serif;
+    font-weight: 400;
+    font-size: 18px;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+  strong, b { color: var(--navy); font-weight: 700; }
+
+  .wrap {
+    width: 100%;
+    max-width: var(--col);
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+  @media (min-width: 1148px) { .wrap { padding: 0; } }
+
+  /* Header band */
+  .masthead { background: var(--band); }
+  .masthead h1 {
+    margin: 0;
+    padding: 56px 0;
+    max-width: var(--prose);
+    font-family: "Playfair Display", Georgia, serif;
+    font-weight: 700;
+    font-size: 44px;
+    line-height: 1.2;
+    color: var(--navy);
+  }
+
+  main { padding-bottom: 96px; }
+
+  /* Sections */
+  section {
+    border-top: 1px solid var(--rule);
+    margin-top: 56px;
+    padding-top: 40px;
+  }
+  section:first-child { margin-top: 40px; }
+  h2 {
+    margin: 0 0 20px;
+    max-width: var(--prose);
+    font-family: "Playfair Display", Georgia, serif;
+    font-weight: 700;
+    font-size: 28px;
+    line-height: 1.3;
+    color: var(--navy);
+  }
+  p { margin: 0 0 20px; max-width: var(--prose); }
+  p:last-child { margin-bottom: 0; }
+  section > * + .figure, section > .figure + * { margin-top: 32px; }
+  section > .figure + .figure, section > table.stats + .figure { margin-top: 40px; }
+
+  /* Tables */
+  table.stats {
+    width: 420px;
+    max-width: 100%;
+    border-collapse: collapse;
+    font-size: 16px;
+    line-height: 1.5;
+    margin: 24px 0 32px;
+    font-variant-numeric: tabular-nums;
+  }
+  h2 + table.stats { margin-top: 0; }
+  table.stats th, table.stats td {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  table.stats tr:first-child th, table.stats tr:first-child td { border-top: 1px solid var(--rule); }
+  table.stats th { text-align: left; font-weight: 400; color: var(--text); padding-right: 24px; white-space: nowrap; }
+  table.stats td { text-align: right; font-weight: 700; color: var(--navy); white-space: nowrap; }
+
+  /* Chart + note rows */
+  .figure {
+    display: grid;
+    grid-template-columns: 60% 1fr;
+    gap: 40px;
+    align-items: start;
+  }
+  .chart-box {
+    background: #FFFFFF;
+    border: 1px solid var(--rule);
+    padding: 12px;
+    height: 400px;
+    position: relative;
+  }
+  .chart-box canvas { display: block; width: 100% !important; height: 100% !important; }
+  .note { padding-top: 13px; }
+  .note p { max-width: none; }
+
+  @media (max-width: 760px) {
+    section:first-child { margin-top: 32px; }
+    .figure { grid-template-columns: 1fr; gap: 20px; }
+    .note { padding-top: 0; }
+  }
+  @media (max-width: 400px) {
+    table.stats th { padding-right: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap">
+    <h1>Does agency staffing predict nursing home deficiencies?</h1>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section>
+    <h2>The problem</h2>
+    <p>Many nursing homes fill staff gaps with agency nurses, who are hired through outside staffing companies. We have data on 240 nursing homes: their staffing, ownership, star rating and a deficiency score from health inspections. A higher deficiency score means inspectors found more problems.</p>
+    <p><strong>Question:</strong> Can a nursing home's share of agency staff predict its deficiency score?</p>
+  </section>
+
+  <section>
+    <h2>Why it matters</h2>
+    <p>If homes that lean on agency staff have more deficiencies, managers can treat agency use as an early warning sign and invest in keeping their own staff. Regulators can also use it to decide which homes to check first.</p>
+  </section>
+
+  <section>
+    <h2>1. Load and check the data</h2>
+    <p>The data has 240 nursing homes and 15 columns. Three columns that should be numbers are stored as text: occupancy_pct, annual_resident_days and cms_star_rating. We fix these next.</p>
+  </section>
+
+  <section>
+    <h2>2. Clean the data</h2>
+    <p>Occupancy had 15 homes marked "Not Available", which are now missing values. RN hours are missing for 30 homes and RN turnover for 109 homes, almost half, so we do not rely on RN turnover. There are no duplicate rows. The two columns we use for the model, agency_staff_pct and deficiency_score, have no missing values.</p>
+  </section>
+
+  <section>
+    <h2>3. Explore the data</h2>
+
+    <div class="figure">
+      <div class="chart-box"><canvas id="c1" role="img" aria-label="Histogram: Distribution of Deficiency Score"></canvas></div>
+      <div class="note">
+        <p>Most homes have a deficiency score between 40 and 75, with an average of about 61. A small group scores above 100, up to 173, so a few homes have far more problems than the rest.</p>
+      </div>
+    </div>
+
+    <div class="figure">
+      <div class="chart-box"><canvas id="c2" role="img" aria-label="Horizontal bar chart: Correlation with Deficiency Score"></canvas></div>
+      <div class="note">
+        <p>Agency staff % has the strongest link with the deficiency score (r = 0.643). RN turnover is next (0.499), but it is missing for almost half the homes. Star rating, RN hours and direct care hours go the other way: homes with more stars and more nursing time have fewer deficiencies.</p>
+      </div>
+    </div>
+
+    <div class="figure">
+      <div class="chart-box"><canvas id="c3" role="img" aria-label="Scatter plot: Agency Staff % vs. Deficiency Score"></canvas></div>
+      <div class="note">
+        <p>Homes with more agency staff tend to have higher deficiency scores. The points are widely spread around the trend, so the link is moderate.</p>
+      </div>
+    </div>
+
+    <div class="figure">
+      <div class="chart-box"><canvas id="c4" role="img" aria-label="Bar chart: Average Deficiency Score by Ownership Type"></canvas></div>
+      <div class="note">
+        <p>For-profit homes have the highest average deficiency score (64.3), and non-profit homes the lowest (51.1). Only 10 homes are government owned, so their average (57.5) is less reliable.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>4. Regression model</h2>
+    <p>We use agency staff % to predict the deficiency score. We split the data: 80% to train the model and 20% to test it on homes it has never seen.</p>
+
+    <table class="stats">
+      <tbody>
+        <tr><th scope="row">Intercept (b0)</th><td>29.08</td></tr>
+        <tr><th scope="row">Slope (b1)</th><td>2.227</td></tr>
+        <tr><th scope="row">R-squared</th><td>0.349</td></tr>
+        <tr><th scope="row">p-value</th><td>2.0262032263856237e-19</td></tr>
+      </tbody>
+    </table>
+
+    <div class="figure">
+      <div class="chart-box"><canvas id="c5" role="img" aria-label="Scatter plot with regression line: Regression Line: Agency Staff % vs Deficiency Score"></canvas></div>
+      <div class="note">
+        <p>The model is: <strong>Deficiency score = 29.08 + 2.227 × Agency staff %</strong>.</p>
+        <p>For every 1 point increase in agency staff %, the deficiency score goes up by about 2.2 points. Agency staff % explains about 35% of the differences in deficiency scores (R-squared = 0.349), and the relationship is statistically significant (p &lt; 0.001).</p>
+      </div>
+    </div>
+
+    <p>For example, a home with 5% agency staff is predicted to score about 40, and a home with 20% agency staff about 74.</p>
+  </section>
+
+  <section>
+    <h2>5. How accurate is the model?</h2>
+
+    <table class="stats">
+      <tbody>
+        <tr><th scope="row">MSE</th><td>447.7</td></tr>
+        <tr><th scope="row">RMSE</th><td>21.16</td></tr>
+        <tr><th scope="row">Range of deficiency score</th><td>140.2</td></tr>
+        <tr><th scope="row">RMSE as % of range</th><td>15.1</td></tr>
+      </tbody>
+    </table>
+
+    <div class="figure">
+      <div class="chart-box"><canvas id="c6" role="img" aria-label="Scatter plot: Test Set: Actual vs Predicted"></canvas></div>
+      <div class="note">
+        <p>On the 48 test homes, predictions are off by about 21 points on average (RMSE = 21.16). That is about 15% of the 140-point range. The points follow the red line but with a wide spread, so the model is useful for spotting homes at higher risk and too rough for exact scores.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>6. Conclusion</h2>
+    <p>Homes that use more agency staff tend to have more inspection deficiencies: each extra point of agency staff % adds about 2.2 points to the deficiency score. Agency staff % alone explains about a third of the differences, so managers and regulators can use it as an early warning sign.</p>
+    <p>This analysis shows a link only. It cannot prove that agency staff cause deficiencies. Other factors, like ownership, star rating and nursing hours, also matter, so a model with more variables could predict better.</p>
+  </section>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- Values written from the notebook and Staffing.xlsx ---------- */
+
+  // Chart 1: deficiency_score, 20 equal-width bins from min (0.0) to max (173.4)
+  var HIST_EDGES = [0.00,8.67,17.34,26.01,34.68,43.35,52.02,60.69,69.36,78.03,86.70,95.37,104.04,112.71,121.38,130.05,138.72,147.39,156.06,164.73,173.40];
+  var HIST_COUNTS = [4, 5, 11, 12, 30, 34, 35, 27, 33, 15, 11, 5, 6, 6, 1, 0, 1, 2, 1, 1];
+
+  // Chart 2: correlations as printed by the notebook
+  var CORR = [
+    ["cms_stars", -0.423327],
+    ["rn_hours_ppd", -0.268005],
+    ["total_direct_care_hours_ppd", -0.243974],
+    ["occupancy_pct", -0.004252],
+    ["annual_resident_days", 0.137760],
+    ["certified_beds", 0.149404],
+    ["antipsychotic_pct", 0.219468],
+    ["pct_medicaid", 0.246694],
+    ["rn_turnover_pct", 0.499215],
+    ["agency_staff_pct", 0.643258]
+  ];
+
+  // Charts 3 and 5: [agency_staff_pct, deficiency_score] for all 240 homes
+  var HOMES = [[7.3,46.7],[33.8,156.1],[23.2,78.7],[11.7,43.1],[14.9,44.8],[23.3,77.1],[2.9,37.4],[20.1,65.4],[8.7,72.9],[33.9,148],[22.4,70],[3.1,24.7],[22.3,71],[14.8,47.2],[6.4,54.7],[7.7,35.7],[31.5,114.9],[18.8,71.2],[22.9,67.5],[33.2,151],[10.5,15.7],[25.3,92.5],[0,46.5],[12.2,49.3],[23.9,49.5],[15.7,41.9],[10.5,32.6],[19.1,60.7],[14,59.9],[21.3,58.2],[23.9,72.1],[19.3,71],[10.7,33],[10,42.2],[29,94.5],[0,92.2],[13.9,74.4],[14.5,65.7],[28.2,118.8],[19.2,54.6],[14.6,54.8],[18.5,97.1],[16.7,87.7],[11.5,28],[0,51.1],[11.1,68.4],[9.7,49.7],[11.3,59.6],[16.9,47.1],[10.8,43.7],[2.4,51.5],[15.8,65.9],[6.7,49.3],[21.7,72.6],[17.5,70.5],[17.1,78.8],[11.8,46.5],[3.9,36.3],[22.6,82],[9.5,19.7],[28.9,110.5],[13.6,49],[0.6,65.1],[6.2,26.8],[15.7,40.5],[22.1,88.9],[14.6,77.6],[12.6,28.9],[5.7,36.9],[7.2,68.6],[27.1,117.2],[3.6,39.4],[3.5,57.7],[30.4,173.4],[5.1,48.6],[6.1,53],[18.9,64.3],[11.3,44.4],[8.1,59.4],[8.2,51.9],[10.1,82.4],[19.5,99],[14.7,34.8],[16.9,84.2],[18.5,69],[13.1,73.4],[17.8,57.6],[19.1,47.3],[21.7,55.2],[9.7,30.2],[13.6,99.8],[17.5,71],[33.7,123.9],[19.8,56.7],[5.5,71.9],[22.6,98.6],[12.7,50.8],[14.9,47.3],[7.8,46.6],[27.1,110.9],[12.7,21.8],[7.4,34.9],[10.9,37],[0.5,22.2],[19.8,84.8],[8,0],[12.6,78.4],[17.7,77.7],[8.6,61.2],[18.1,53.4],[3.4,43.1],[9.2,70.6],[18,66.3],[14.7,45.9],[24.5,104.4],[18.7,64.9],[12.1,47],[7.6,19],[4.1,86.7],[9.3,22.2],[7.9,42.7],[15.8,62.6],[8.9,34.7],[12.9,60.6],[11.3,85.3],[12.2,53.6],[11.7,29.3],[16.7,59.5],[18.4,53.7],[14.3,107.9],[11,62.4],[9.6,59.1],[4.4,67.1],[16.2,13.4],[19.6,84.5],[13.5,20.5],[13.3,58.7],[19.5,73.1],[17.7,66.9],[14.5,64],[8.8,30.5],[22.2,59.2],[12.3,80.4],[21.5,73.4],[10.1,46],[0,59.8],[2.1,1.8],[1.8,66.1],[7.4,36.1],[17.2,48.6],[20.4,106.7],[17.8,43.6],[20,42.6],[15.7,53.6],[18.5,74.5],[25.9,87.3],[16.9,45],[12.1,28.3],[5.8,15.6],[8.4,39.1],[10.4,54.4],[6.8,30.7],[5.6,36.5],[15.3,83.1],[21.7,49.8],[18.3,77.1],[20.8,53.1],[18.9,104],[16.8,72.2],[19.5,81.2],[19.1,1.7],[13.7,53.4],[3.5,39.2],[26.1,113.4],[19.9,63.4],[21.9,72],[11.1,49.9],[2.6,37.8],[10.4,50.9],[17.7,49.4],[13.8,83],[16.6,50.8],[14.8,41.1],[2.4,29.5],[1.2,52.9],[9.3,41],[0,40.5],[23.3,91.1],[15.2,39.2],[14.2,70.6],[18.2,78.7],[10.9,60.9],[0,24.4],[16,60.2],[13.6,71.3],[18.5,92.5],[8.8,38.8],[16.8,52.7],[13.3,30.2],[12,70.3],[20.8,38.8],[16.3,38.9],[11.2,54.7],[3,54.2],[16.4,60.3],[16.7,73.4],[11.6,10.8],[6.6,35.3],[18.5,68.7],[16.2,88.3],[1.7,4.1],[13.5,62.9],[11.5,52.2],[11.7,71.7],[21.4,77.3],[15.1,75.8],[16.6,52.7],[17.5,64.2],[12.6,53.2],[20.9,87.1],[8.4,42],[6.8,22.9],[18.1,105.5],[19.5,18.4],[26.5,118.3],[15,66.3],[20,54.3],[13.5,51.9],[13.5,72.8],[19.3,77.1],[25.2,116.4],[5.4,68.4],[5.5,19],[0.5,15.4],[23.1,71.1],[23.3,139.3],[7.2,83.1],[16.2,46.4],[16.6,61],[19.5,70.8]];
+
+  // Chart 4: average deficiency score by ownership type as printed
+  var OWNER = [["For-profit", 64.330952], ["Government", 57.510000], ["Non-profit", 51.143548]];
+
+  // Chart 5: coefficients as printed
+  var B0 = 29.08, B1 = 2.227;
+
+  // Chart 6: test set [actual, predicted] as printed
+  var TEST = [
+    [49.5,82.3],[37.4,35.5],[56.7,73.2],[53.4,69.4],[84.8,73.2],[39.2,36.9],[15.4,30.2],[57.6,68.7],
+    [148.0,104.6],[73.4,77.0],[68.4,53.8],[10.8,54.9],[104.4,83.6],[72.2,66.5],[45.9,61.8],[116.4,85.2],
+    [41.0,49.8],[35.7,46.2],[42.6,73.6],[53.6,56.3],[59.5,66.3],[151.0,103.0],[139.3,81.0],[72.1,82.3],
+    [49.9,53.8],[106.7,74.5],[70.0,79.0],[38.9,65.4],[46.4,65.2],[53.6,64.1],[50.8,57.4],[72.8,59.2],
+    [41.9,64.1],[41.1,62.0],[67.5,80.1],[68.6,45.1],[24.4,29.1],[78.8,67.2],[51.9,47.3],[72.0,77.9],
+    [51.9,59.2],[66.3,69.2],[22.9,44.2],[114.9,99.2],[45.0,66.7],[77.6,61.6],[77.1,69.8],[118.8,91.9]
+  ];
+
+  /* ---------- Shared styling ---------- */
+
+  var BLUE = "#4682B4";
+  var BLUE_60 = "rgba(70, 130, 180, 0.6)";
+  var RED = "#FF0000";
+  var NAVY = "#002147";
+  var GRID = "#EDEDED";
+
+  if (!window.Chart) return;
+  Chart.defaults.font.family = '"Lato", "Helvetica Neue", Arial, sans-serif';
+  Chart.defaults.font.size = 13;
+  Chart.defaults.color = "#5B5B5B";
+  Chart.defaults.maintainAspectRatio = false;
+  Chart.defaults.responsive = true;
+  Chart.defaults.plugins.legend.display = false;
+  Chart.defaults.plugins.tooltip.backgroundColor = NAVY;
+  Chart.defaults.plugins.tooltip.padding = 10;
+  Chart.defaults.plugins.tooltip.cornerRadius = 2;
+  Chart.defaults.plugins.tooltip.displayColors = false;
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    Chart.defaults.animation = false;
+  }
+
+  function title(text) {
+    return { display: true, text: text, color: NAVY, padding: { top: 4, bottom: 14 },
+      font: function (c) { return { size: c.chart.width < 400 ? 13 : 15, weight: "700" }; } };
+  }
+  function axis(label, extra) {
+    var a = {
+      title: { display: true, text: label, color: "#5B5B5B", font: { size: 13 } },
+      grid: { color: GRID },
+      border: { color: "#BDBDBD" },
+      ticks: { color: "#5B5B5B" }
+    };
+    for (var k in extra) a[k] = extra[k];
+    return a;
+  }
+  function xy(rows) { return rows.map(function (r) { return { x: r[0], y: r[1] }; }); }
+  var POINT = { backgroundColor: BLUE_60, borderColor: BLUE_60, pointHoverRadius: 6,
+    pointRadius: function (c) { return c.chart.width < 420 ? 3 : 4; } };
+  function pointSet(label, data) {
+    var d = { type: "scatter", label: label, data: data, order: 2, clip: 8 };
+    for (var k in POINT) d[k] = POINT[k];
+    return d;
+  }
+
+  /* ---------- 1. Histogram ---------- */
+  var binW = HIST_EDGES[1] - HIST_EDGES[0];
+  new Chart(document.getElementById("c1"), {
+    type: "bar",
+    data: {
+      datasets: [{
+        data: HIST_COUNTS.map(function (c, i) { return { x: HIST_EDGES[i] + binW / 2, y: c }; }),
+        backgroundColor: BLUE, borderColor: "#FFFFFF", borderWidth: 1,
+        barPercentage: 1, categoryPercentage: 1, grouped: false
+      }]
+    },
+    options: {
+      plugins: {
+        title: title("Distribution of Deficiency Score"),
+        tooltip: { callbacks: {
+          title: function (items) { var i = items[0].dataIndex; return HIST_EDGES[i].toFixed(1) + " to " + HIST_EDGES[i + 1].toFixed(1); },
+          label: function (item) { return item.parsed.y + " homes"; }
+        } }
+      },
+      scales: {
+        x: axis("Deficiency score", { type: "linear", offset: false, min: HIST_EDGES[0], max: HIST_EDGES[HIST_EDGES.length - 1], grid: { display: false },
+          ticks: { stepSize: 20, includeBounds: false, color: "#5B5B5B" } }),
+        y: axis("Number of nursing homes", { beginAtZero: true, grace: "5%", ticks: { precision: 0, color: "#5B5B5B" } })
+      }
+    }
+  });
+
+  /* ---------- 2. Correlations (largest at top) ---------- */
+  var corrTop = CORR.slice().reverse();
+  new Chart(document.getElementById("c2"), {
+    type: "bar",
+    data: {
+      labels: corrTop.map(function (r) { return r[0]; }),
+      datasets: [{ data: corrTop.map(function (r) { return r[1]; }), backgroundColor: BLUE, barPercentage: 0.8, categoryPercentage: 1 }]
+    },
+    options: {
+      indexAxis: "y",
+      plugins: {
+        title: title("Correlation with Deficiency Score"),
+        tooltip: { callbacks: { label: function (item) { return "r = " + item.parsed.x; } } }
+      },
+      scales: {
+        x: axis("Correlation (r)", { min: -0.6, max: 0.8, ticks: { stepSize: 0.2, maxRotation: 0, autoSkip: false, color: "#5B5B5B",
+            callback: function (v) { var t = Math.round(v * 10); return (this.chart.width < 420 && t % 4 !== 0) ? "" : t / 10; } },
+          grid: { color: function (c) { return c.tick && c.tick.value === 0 ? "#9E9E9E" : GRID; } } }),
+        y: { grid: { display: false }, border: { display: false },
+          ticks: { color: "#5B5B5B", autoSkip: false, crossAlign: "far",
+            font: function (c) { return { size: c.chart.width < 420 ? 11 : 13 }; } } }
+      }
+    }
+  });
+
+  /* ---------- 3. Scatter ---------- */
+  var scatterScales = {
+    x: axis("Agency staff (%)", { type: "linear", min: 0, max: 35, ticks: { stepSize: 5, includeBounds: false, color: "#5B5B5B" } }),
+    y: axis("Deficiency score", { min: 0, max: 180 })
+  };
+  var scatterTip = { callbacks: { label: function (item) { return "Agency staff " + item.parsed.x + "%, score " + item.parsed.y; } } };
+  new Chart(document.getElementById("c3"), {
+    type: "scatter",
+    data: { datasets: [pointSet("Nursing homes", xy(HOMES))] },
+    options: { plugins: { title: title("Agency Staff % vs. Deficiency Score"), tooltip: scatterTip }, scales: scatterScales }
+  });
+
+  /* ---------- 4. Ownership ---------- */
+  new Chart(document.getElementById("c4"), {
+    type: "bar",
+    data: {
+      labels: OWNER.map(function (r) { return r[0]; }),
+      datasets: [{ data: OWNER.map(function (r) { return r[1]; }), backgroundColor: BLUE, barPercentage: 0.8, categoryPercentage: 1 }]
+    },
+    options: {
+      plugins: {
+        title: title("Average Deficiency Score by Ownership Type"),
+        tooltip: { callbacks: { label: function (item) { return String(item.parsed.y); } } }
+      },
+      scales: {
+        x: axis("Ownership type", { grid: { display: false }, ticks: { maxRotation: 0, autoSkip: false, color: "#5B5B5B" } }),
+        y: axis("Average deficiency score", { beginAtZero: true })
+      }
+    }
+  });
+
+  /* ---------- 5. Scatter + regression line ---------- */
+  var xs = HOMES.map(function (r) { return r[0]; });
+  var xMin = Math.min.apply(null, xs), xMax = Math.max.apply(null, xs);
+  new Chart(document.getElementById("c5"), {
+    type: "scatter",
+    data: {
+      datasets: [
+        pointSet("Nursing homes", xy(HOMES)),
+        {
+          type: "line", label: "Regression line", order: 1,
+          data: [{ x: xMin, y: B0 + B1 * xMin }, { x: xMax, y: B0 + B1 * xMax }],
+          borderColor: RED, backgroundColor: RED, borderWidth: 2, pointRadius: 0, pointHoverRadius: 0, pointStyle: "line", fill: false
+        }
+      ]
+    },
+    options: {
+      plugins: {
+        title: title("Regression Line: Agency Staff % vs Deficiency Score"),
+        legend: { display: true, position: "top", align: "end",
+          labels: { usePointStyle: true, boxWidth: 18, boxHeight: 8, padding: 14, color: "#5B5B5B",
+            sort: function (a, b) { return a.datasetIndex - b.datasetIndex; } } },
+        tooltip: { filter: function (item) { return item.datasetIndex === 0; }, callbacks: scatterTip.callbacks }
+      },
+      scales: scatterScales
+    }
+  });
+
+  /* ---------- 6. Actual vs predicted ---------- */
+  var actual = TEST.map(function (r) { return r[0]; });
+  var aMin = Math.min.apply(null, actual), aMax = Math.max.apply(null, actual);
+  new Chart(document.getElementById("c6"), {
+    type: "scatter",
+    data: {
+      datasets: [
+        pointSet("Test homes", xy(TEST)),
+        {
+          type: "line", label: "Predicted = actual", order: 1,
+          data: [{ x: aMin, y: aMin }, { x: aMax, y: aMax }],
+          borderColor: RED, borderWidth: 2, borderDash: [7, 5], pointRadius: 0, pointHoverRadius: 0, fill: false
+        }
+      ]
+    },
+    options: {
+      plugins: {
+        title: title("Test Set: Actual vs Predicted"),
+        tooltip: {
+          filter: function (item) { return item.datasetIndex === 0; },
+          callbacks: { label: function (item) { return "Actual " + item.parsed.x + ", predicted " + item.parsed.y; } }
+        }
+      },
+      scales: {
+        x: axis("Actual deficiency score", { type: "linear", min: 0, max: 160, ticks: { stepSize: 20, includeBounds: false, color: "#5B5B5B" } }),
+        y: axis("Predicted deficiency score", { min: 0, max: 160, ticks: { stepSize: 20, includeBounds: false, color: "#5B5B5B" } })
+      }
+    }
+  });
+})();
+</script>
+</body>
+</html>
